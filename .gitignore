@@ -9,7 +9,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
-data/raw/
-data/landmarks/
+data/*
+!data/MANIFEST.csv
 docs/results/
 

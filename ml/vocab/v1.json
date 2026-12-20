@@ -1,0 +1,4 @@
+{
+  "_comment": "Add reviewed signs as objects in signs, for example: {\"label\": \"hello\", \"description\": \"optional plain-language description\", \"notes\": \"optional verification notes\"}. Do not add a sign until its source and ISL review are recorded.",
+  "signs": []
+}
