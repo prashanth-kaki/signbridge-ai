@@ -1,0 +1,16 @@
+{
+  "name": "signbridge-ai",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "lint": "prettier --check . && npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "prettier": "3.5.3"
+  }
+}
