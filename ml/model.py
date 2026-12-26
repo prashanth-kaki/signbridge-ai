@@ -13,6 +13,7 @@ from .check_dataset import check_array, read_rows
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 CHECKPOINT = DATA / "models/baseline.pt"
+POOLED = DATA / "models/pooled.pt"
 VOCAB = ROOT / "ml/vocab/v1.json"
 
 
@@ -58,11 +59,43 @@ def load_split(rows: list[dict[str, str]], labels: list[str]) -> tuple[Tensor, T
     )
 
 
+def pooled_features(x: Tensor) -> Tensor:
+    """Unordered arm pairs with lateral distances. No flipped clips or labels."""
+    arms = []
+    for start, elbow in ((0, 137), (64, 140)):
+        hand = x[..., start : start + 63].unflatten(-1, (21, 3))
+        offset = hand - hand[..., :1, :]
+        shape = torch.cat([offset[..., :1].abs(), offset[..., 1:]], -1)
+        position = torch.cat([hand[..., :1].abs(), hand[..., 1:2]], -1)
+        arm = torch.stack([x[..., i : i + 3] for i in (elbow, elbow + 6)], -2)
+        pose = torch.cat([arm[..., :1].abs(), arm[..., 1:]], -1)
+        arms.append(
+            torch.cat(
+                [
+                    shape.flatten(-2) * 4,
+                    position.flatten(-2),
+                    x[..., start + 63 : start + 64],
+                    pose.flatten(-2),
+                ],
+                -1,
+            )
+        )
+    a, b = arms
+    return torch.cat([a + b, (a - b).abs(), x[..., 128:129].abs(), x[..., 129:131]], -1)
+
+
 class BiGRU(nn.Module):
-    def __init__(self, classes: int, hidden: int = 128, dropout: float = 0.3) -> None:
+    def __init__(
+        self,
+        classes: int,
+        hidden: int = 128,
+        dropout: float = 0.3,
+        pooled: bool = False,
+    ) -> None:
         super().__init__()
+        self.pooled = pooled
         self.gru = nn.GRU(
-            149 + 126,
+            2 * 112 + 3 if pooled else 149 + 126,
             hidden,
             num_layers=2,
             batch_first=True,
@@ -77,11 +110,16 @@ class BiGRU(nn.Module):
         )
 
     def forward(self, x: Tensor) -> Tensor:
+        features = pooled_features(x) if self.pooled else self.original_features(x)
+        states, _ = self.gru(features)
+        weights = self.attention(states).softmax(dim=1)
+        return self.head((states * weights).sum(dim=1))
+
+    @staticmethod
+    def original_features(x: Tensor) -> Tensor:
         # Retain global placement and emphasize finger shape relative to each wrist.
         relative = []
         for start in (0, 64):
             hand = x[..., start : start + 63].unflatten(-1, (21, 3))
             relative.append((hand - hand[..., :1, :]).flatten(-2) * 4)
-        states, _ = self.gru(torch.cat([x, *relative], dim=-1))
-        weights = self.attention(states).softmax(dim=1)
-        return self.head((states * weights).sum(dim=1))
+        return torch.cat([x, *relative], dim=-1)
