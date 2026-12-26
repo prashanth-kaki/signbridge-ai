@@ -4,7 +4,19 @@ SignBridge AI is a student prototype for two-way communication between Indian Si
 
 ## Status
 
-Phase P1 adds offline data preparation and landmark extraction. The web and API services are still placeholders.
+Phase P2 adds offline training and evaluation. The web and API services are still placeholders.
+
+## Train and evaluate
+
+Use Python 3.11 in the project virtual environment with the prepared local ISL500 data. Run from the repository root. Training overwrites the local baseline checkpoint.
+
+```sh
+python -m ml.check_dataset
+python -m ml.train
+python -m ml.evaluate
+```
+
+Training uses a fixed seed on CPU. The checkpoint in `data/models/baseline.pt` contains weights, vocabulary, split fingerprint, configuration, epoch history, temperature and acceptance cutoff. Evaluation reloads it and generates [the evaluation report](docs/evaluation.md), `docs/results/baseline.json` and `docs/results/confusion.png`. The checkpoint and results folder stay local. Keep the held-out set separate from model selection. Benchmark timings vary by machine and load.
 
 ## Prerequisites
 

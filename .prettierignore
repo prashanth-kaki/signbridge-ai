@@ -1,6 +1,8 @@
 node_modules/
 .venv/
 data/
+docs/results/
+docs/evaluation.md
 dist/
 coverage/
 package-lock.json
