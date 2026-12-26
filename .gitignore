@@ -9,7 +9,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
-data/raw/
-data/landmarks/
+/data/
 docs/results/
 
