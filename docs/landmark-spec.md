@@ -53,4 +53,6 @@ output[j] = (1 - fraction(t_j)) * frames[floor(t_j)]
             + fraction(t_j) * frames[ceil(t_j)]
 ```
 
-For `N = 1`, repeat the sole frame 32 times. Use no random operations. The Python extractor passes monotonically increasing video timestamps to MediaPipe and uses this exact interpolation; the browser implementation must do the same.
+Handle each hand separately. If the two source flags differ, replace that hand's entire block (63 coordinates and flag) with the nearer source block. Choose the later block at exactly 0.5. This keeps the flags binary and missing coordinates zero. Keep linear interpolation for pose and for hands whose presence is unchanged.
+
+For `N = 1`, repeat the sole frame 32 times. Use no random operations. Pass monotonically increasing video timestamps to MediaPipe and apply the same rules in the browser.

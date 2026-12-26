@@ -74,7 +74,10 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     arguments = parser.parse_args()
 
-    split_rows = create_splits(arguments.manifest, arguments.output_dir, arguments.seed)
+    try:
+        split_rows = create_splits(arguments.manifest, arguments.output_dir, arguments.seed)
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
     for split_name in SPLIT_NAMES:
         signers = {row["signer_id"].strip() for row in split_rows[split_name]}
         print(f"{split_name}: signers={len(signers)} clips={len(split_rows[split_name])}")

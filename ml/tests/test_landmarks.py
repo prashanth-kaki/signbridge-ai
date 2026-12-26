@@ -1,8 +1,33 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
+import pytest
 
 from ml.extract_landmarks import FEATURE_SIZE, SEQUENCE_LENGTH, normalize_frame, resample_frames
+
+
+def test_holistic_handles_missing_detections() -> None:
+    """Exercise real video-mode packets without requiring any participant data."""
+    model = Path(__file__).resolve().parents[2] / "data/models/holistic_landmarker.task"
+    if not model.is_file():
+        pytest.skip("Local Holistic model unavailable")
+
+    import mediapipe as mp
+
+    options = mp.tasks.vision.HolisticLandmarkerOptions(
+        base_options=mp.tasks.BaseOptions(model_asset_path=str(model)),
+        running_mode=mp.tasks.vision.RunningMode.VIDEO,
+    )
+    blank = mp.Image(
+        image_format=mp.ImageFormat.SRGB, data=np.zeros((128, 128, 3), dtype=np.uint8)
+    )
+    with mp.tasks.vision.HolisticLandmarker.create_from_options(options) as detector:
+        result = detector.detect_for_video(blank, 0)
+        assert not result.pose_landmarks
+        assert not result.left_hand_landmarks
+        assert not result.right_hand_landmarks
 
 
 def synthetic_pose() -> np.ndarray:
@@ -59,3 +84,13 @@ def test_single_frame_is_repeated_to_sequence_length() -> None:
 
     assert result.shape == (SEQUENCE_LENGTH, FEATURE_SIZE)
     np.testing.assert_array_equal(result, np.ones((SEQUENCE_LENGTH, FEATURE_SIZE), dtype=np.float32))
+
+
+def test_visibility_transition_keeps_binary_flags_and_absent_hands_zero() -> None:
+    frames = np.zeros((2, FEATURE_SIZE), dtype=np.float32)
+    frames[0, :64] = 1
+    frames[1, 64:128] = 1
+    frames[1, 128:] = 4
+    sampled = resample_frames(frames, target_length=5)
+    np.testing.assert_array_equal(sampled[:, :128], frames[[0, 0, 1, 1, 1], :128])
+    np.testing.assert_array_equal(sampled[:, 128], [0, 1, 2, 3, 4])

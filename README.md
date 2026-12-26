@@ -4,7 +4,7 @@ SignBridge AI is a student prototype for two-way communication between Indian Si
 
 ## Status
 
-Phase P0 provides only the project scaffold. It contains no recognition, authentication, email, camera, or data-processing features.
+Phase P1 adds offline data preparation and landmark extraction. The web and API services are still placeholders.
 
 ## Prerequisites
 
@@ -15,9 +15,11 @@ Phase P0 provides only the project scaffold. It contains no recognition, authent
 
 ## Quick start
 
+Use a project virtual environment to isolate Python dependencies. On Windows PowerShell, run `python -m venv .venv` once, then `.\.venv\Scripts\Activate.ps1` in each new session. On Linux or macOS, use `python3 -m venv .venv` and `source .venv/bin/activate`.
+
 ```sh
 cp .env.example .env
-npm install
+npm ci
 python -m pip install -r ml-service/requirements-dev.txt
 python -m pip install -r ml/requirements.txt
 make dev
@@ -47,14 +49,16 @@ Do not commit source videos, extracted landmarks, model bundles, or split output
 
 ```text
 data/
-  MANIFEST.csv                         # tracked metadata template only
+  MANIFEST.csv                         # local only, start from ml/MANIFEST.example.csv
   raw/<label>/<signer_id>_<take>.mp4  # you provide, never committed
   landmarks/<label>/<signer_id>_<take>.npz  # generated, never committed
   models/holistic_landmarker.task      # local MediaPipe bundle, never committed
   splits/                              # generated CSVs, never committed
 ```
 
-Before extraction, you must legally obtain videos, choose their labels with ISL users, and add one manifest row per clip with its source, license, and consent status. Keep signed consent forms outside this repository. Download the approved MediaPipe bundle only to `data/models/holistic_landmarker.task`, then run:
+On a fresh checkout, create `data/` and copy `ml/MANIFEST.example.csv` to `data/MANIFEST.csv` if absent. Keep the populated manifest local. For the project dataset, obtain licensed clips, review vocabulary with ISL users and record source, license and consent status per clip. Keep signed consent forms offline. Use verified signer IDs for splitting. An INCLUDE camera filename cannot establish the signer. Keep unresolved samples in a separate pilot folder and out of the split manifest.
+
+With the approved bundle at `data/models/holistic_landmarker.task` and at least three verified signers, run the following from the repository root.
 
 ```sh
 python ml/validate_manifest.py data/MANIFEST.csv

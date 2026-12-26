@@ -1,20 +1,21 @@
 # AI4Bharat INCLUDE dataset notes
 
-Checked: 2026-12-20. This note records only facts visible on public pages; it is not permission to download or use the dataset.
+## Release and attribution
 
-## What is verified
+The [Zenodo video release](https://zenodo.org/records/4010759) lists **CC BY 4.0**, 56.8 GB and 4,292 clips across 263 isolated ISL signs in 15 categories. The authors explain that five clips were added after the paper's count of 4,287. The release lists 3,475 training and 817 test clips. INCLUDE-50 uses 766 training and 192 test clips across categories. Zenodo distributes videos in category archives, with no separate INCLUDE-50 archive listed.
 
-- AI4Bharat describes INCLUDE as an isolated Indian Sign Language recognition dataset and links its dataset download through Zenodo. Its public code repository instructs users to generate keypoints from downloaded train, validation, and test videos. [AI4Bharat INCLUDE documentation](https://github.com/AI4Bharat/sign-language.ai4bharat.org/blob/master/docs/INCLUDE.md), [AI4Bharat INCLUDE repository](https://github.com/AI4Bharat/INCLUDE)
-- The official `label_map_include.json` has integer labels from `0` through `262`, so the published label map contains 263 labels. The complete sign list is the map itself; review it with ISL users before selecting any vocabulary. [Official label map](https://github.com/AI4Bharat/INCLUDE/blob/master/label_maps/label_map_include.json)
+Credit Advaith Sridhar, Rohith Gandhi Ganesan, Pratyush Kumar and Mitesh Khapra, [INCLUDE, ACM Multimedia 2020](https://doi.org/10.1145/3394171.3413528). The [license](https://creativecommons.org/licenses/by/4.0/) permits copying and adaptation. When sharing, retain credit, link to the license and identify changes. Landmark extraction is a transformation. Respect participant privacy as requested in the [publisher's dataset card](https://huggingface.co/datasets/ai4bharat/INCLUDE). Per-clip consent documentation is **UNVERIFIED**.
 
-## UNVERIFIED from the public pages reviewed
+The [official label map](https://github.com/AI4Bharat/INCLUDE/blob/master/label_maps/label_map_include.json) lists indices 0–262. The recordings come from Chennai. Confirm local usage with ISL users before adding project vocabulary.
 
-- **Dataset license:** UNVERIFIED. The official repository's MIT license applies to its code; the public documentation page links to Zenodo but did not state the dataset's license in the material reviewed. Confirm the license on the download record before use.
-- **Dataset size:** UNVERIFIED for the number of video clips and total download size. The official label map verifies 263 labels, but not a clip count or archive size on the reviewed pages.
-- **Signer IDs:** UNVERIFIED. The reviewed public pages did not establish whether downloadable clip metadata includes signer identifiers. Inspect the obtained data and preserve signer IDs in `data/MANIFEST.csv`; do not assume file names are sufficient.
+## Minimal extraction sample
 
-## Required manual review before use
+The smallest listed video archive is [Electronics_2of2.zip](https://zenodo.org/records/4010759/files/Electronics_2of2.zip) at 824,110,880 bytes. Its ZIP directory contains 70 videos and no signer table. The pilot uses only the smallest compressed member, `Electronics/60. Radio/MVI_9120.MP4`, retrieved by HTTP byte range. Its original bytes passed the ZIP entry CRC and length checks. The full archive checksum was not tested. The source label is for traceability only.
 
-1. Open the official Zenodo record linked above and record its current license and citation in the manifest's `license` field.
-2. Confirm the archive's video count, label coverage, and whether signer identifiers are supplied.
-3. Select vocabulary only after review with ISL users. This repository intentionally leaves `ml/vocab/v1.json` empty.
+Keep this sample and its own manifest under ignored `data/include-pilot/`. Keep the signer field empty. The CSV validator checks field presence only. A value of `UNVERIFIED` records uncertainty and does not establish consent.
+
+## Blocker for signer-independent splits
+
+The [published metadata](https://huggingface.co/datasets/ai4bharat/INCLUDE) provides category, label, video path and INCLUDE-50 membership. It has no signer column. All 70 filenames follow the camera numbering pattern. The sample's accessible MP4 tags supplied no verified signer ID. The [published test paths](https://github.com/AI4Bharat/INCLUDE/blob/master/train_test_paths/include_test.txt) use a .MOV extension for the same stem where the archive contains .MP4. Preserve the original archive path. The separate split link on Zenodo returned HTTP 404.
+
+An authoritative clip-to-signer mapping remains **UNVERIFIED**. Never use camera numbers, visual appearance or split names as signer IDs. To proceed, obtain a documented pseudonymous mapping from the publisher or use consented recordings from at least three known signers. Keep consent records offline. Only place eligible, reviewed clips in the main manifest.

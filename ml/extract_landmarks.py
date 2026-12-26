@@ -77,7 +77,7 @@ def normalize_frame(
 
 
 def resample_frames(frames: np.ndarray, target_length: int = SEQUENCE_LENGTH) -> np.ndarray:
-    """Linearly resample `frames` along time, preserving the first and last frame."""
+    """Interpolate motion, using the nearest hand block at visibility changes."""
     if frames.ndim != 2 or frames.shape[1] != FEATURE_SIZE:
         raise ValueError(f"expected frames shaped [N, {FEATURE_SIZE}], got {frames.shape}")
     if len(frames) == 0:
@@ -90,6 +90,11 @@ def resample_frames(frames: np.ndarray, target_length: int = SEQUENCE_LENGTH) ->
     upper = np.ceil(positions).astype(np.intp)
     weights = (positions - lower).astype(np.float32)[:, np.newaxis]
     sampled = frames[lower] * (1.0 - weights) + frames[upper] * weights
+    nearest = np.where(positions - lower < 0.5, lower, upper)
+    for flag in (63, 127):
+        changed = frames[lower, flag] != frames[upper, flag]
+        block = slice(flag - 63, flag + 1)
+        sampled[changed, block] = frames[nearest[changed], block]
     return sampled.astype(np.float32)
 
 
