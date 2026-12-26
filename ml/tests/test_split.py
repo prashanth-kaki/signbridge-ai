@@ -52,3 +52,16 @@ def test_split_refuses_fewer_than_three_signers(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="at least 3 distinct signers"):
         create_splits(manifest, tmp_path / "splits")
+
+
+def test_fifteen_signers_keep_all_takes_in_stable_groups(tmp_path: Path) -> None:
+    manifest = tmp_path / "MANIFEST.csv"
+    signers = [f"User{i:03}" for i in range(1, 16)]
+    write_manifest(manifest, signers)
+    first = create_splits(manifest, tmp_path / "first")
+    write_manifest(manifest, signers[::-1])
+    second = create_splits(manifest, tmp_path / "second")
+    for split, expected in (("train", 10), ("validation", 2), ("test", 3)):
+        assert len({r["signer_id"] for r in first[split]}) == expected
+        assert len(first[split]) == expected * 2
+        assert {r["path"] for r in first[split]} == {r["path"] for r in second[split]}

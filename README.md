@@ -66,6 +66,8 @@ python ml/extract_landmarks.py
 python ml/split.py
 ```
 
+For the full 20-label ISL500 pilot, run `python -m ml.check_dataset` after splitting. It reads the local source SHA-256 values at the end of manifest notes, checks every video and landmark array, and verifies signer separation. This checks data integrity only. The pilot's `UNVERIFIED` status means individual consent documentation has not been verified. Keep the files local for academic research. The earlier INCLUDE sample stays outside the ISL500 splits.
+
 See [docs/landmark-spec.md](docs/landmark-spec.md) and [docs/dataset-notes.md](docs/dataset-notes.md) before adding data.
 
 ## Development plan

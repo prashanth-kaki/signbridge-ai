@@ -22,7 +22,7 @@ def _split_signers(signer_ids: list[str], seed: int) -> dict[str, set[str]]:
     ordered = sorted(signer_ids)
     random.Random(seed).shuffle(ordered)
     validation_count = max(1, round(len(ordered) * 0.15))
-    test_count = max(1, round(len(ordered) * 0.15))
+    test_count = max(1, round(len(ordered) * 0.20))
     train_count = len(ordered) - validation_count - test_count
     if train_count < 1:
         raise ValueError("at least one signer must remain for the train split")

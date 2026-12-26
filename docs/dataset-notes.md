@@ -1,4 +1,14 @@
-# AI4Bharat INCLUDE dataset notes
+# SignBridge data sources
+
+## ISL500 academic pilot
+
+The [ISL500 dataset card](https://huggingface.co/datasets/ISL500/ISL-DATA/blob/bf1fc5a65ce5ccccdd25eba01f55558db2ccbf32/README.md) specifies academic and research use only. Permission for redistribution, use as public playback clips and individual consent records are **UNVERIFIED**. Keep downloaded files and all derived data local.
+
+The team selected the 20 source labels in `ml/vocab/v1.json`. Independent ISL user review is pending. Preserve the spelling `Thankyou` in paths. Each [source folder](https://huggingface.co/datasets/ISL500/ISL-DATA/tree/bf1fc5a65ce5ccccdd25eba01f55558db2ccbf32/Videos) represents one signer according to the publisher. Use the folder ID, never the session or clip number. Select by the filename prefix before the first `__`, since suffix formats vary. The manifest keeps the immutable source URL and source SHA-256. Each signer has one take per selected label.
+
+Use `python ml/split.py --seed 0` on the local manifest. Hold out three signers for testing and two for validation, leaving ten for training. Do not reuse the publisher's person-dependent splits. The controlled recordings provide limited evidence about generalization to webcam environments.
+
+## INCLUDE extraction pilot
 
 ## Release and attribution
 

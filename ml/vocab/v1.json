@@ -1,4 +1,25 @@
 {
-  "_comment": "Add reviewed signs as objects in signs, for example: {\"label\": \"hello\", \"description\": \"optional plain-language description\", \"notes\": \"optional verification notes\"}. Do not add a sign until its source and ISL review are recorded.",
-  "signs": []
+  "_comment": "ISL500 source labels approved for the academic pilot. ISL user review pending. Keep label spelling and order stable. Optional fields are description and notes.",
+  "signs": [
+    { "label": "Hello" },
+    { "label": "Thankyou", "description": "Thank you" },
+    { "label": "Please" },
+    { "label": "Yes" },
+    { "label": "No" },
+    { "label": "I" },
+    { "label": "You" },
+    { "label": "What" },
+    { "label": "Where" },
+    { "label": "Wait" },
+    { "label": "Water" },
+    { "label": "Food" },
+    { "label": "Bathroom" },
+    { "label": "House" },
+    { "label": "Bus" },
+    { "label": "Help" },
+    { "label": "Doctor" },
+    { "label": "Pain" },
+    { "label": "Medicine" },
+    { "label": "Call" }
+  ]
 }
