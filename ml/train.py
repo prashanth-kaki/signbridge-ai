@@ -11,11 +11,12 @@ from torch.nn import functional as F
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ml.model import CHECKPOINT, BiGRU, inputs, load_split
+from ml.model import CHECKPOINT, POOLED, BiGRU, inputs, load_split
 
 
 @dataclass(frozen=True)
 class Config:
+    pooled: bool = False
     seed: int = 42
     hidden: int = 128
     dropout: float = 0.3
@@ -92,7 +93,7 @@ def train(cfg: Config) -> None:
     labels, parts, fingerprint = inputs()
     x, y = load_split(parts["train"], labels)
     vx, vy = load_split(parts["validation"], labels)
-    model = BiGRU(len(labels), cfg.hidden, cfg.dropout)
+    model = BiGRU(len(labels), cfg.hidden, cfg.dropout, cfg.pooled)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay
     )
@@ -137,10 +138,14 @@ def train(cfg: Config) -> None:
             history=history,
             torch_version=str(torch.__version__),
         ),
-        CHECKPOINT,
+        POOLED if cfg.pooled else CHECKPOINT,
     )
     print("Best epoch", best_epoch, "validation", calibration)
 
 
 if __name__ == "__main__":
-    train(Config())
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pooled", action="store_true")
+    train(Config(pooled=parser.parse_args().pooled))

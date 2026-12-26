@@ -18,6 +18,17 @@ python -m ml.evaluate
 
 Training uses a fixed seed on CPU. The checkpoint in `data/models/baseline.pt` contains weights, vocabulary, split fingerprint, configuration, epoch history, temperature and acceptance cutoff. Evaluation reloads it and generates [the evaluation report](docs/evaluation.md), `docs/results/baseline.json` and `docs/results/confusion.png`. The checkpoint and results folder stay local. Keep the held-out set separate from model selection. Benchmark timings vary by machine and load.
 
+### P2 signer study
+
+Keep the original baseline checkpoint for comparison. The optional pooled model treats the two arms as an unordered pair and uses the same 149-value input layout. It writes `data/models/pooled.pt` separately. Run both commands to reproduce the [signer comparison](docs/signer-study.md), or just evaluate if both checkpoints exist.
+
+```sh
+python -m ml.train --pooled
+python -m ml.evaluate --pooled
+```
+
+The study reuses previously inspected test signers. Check both models on fresh signers before drawing conclusions, especially for signs where side or direction matters.
+
 ## Prerequisites
 
 - Docker Desktop with Docker Compose

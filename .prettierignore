@@ -3,6 +3,7 @@ node_modules/
 data/
 docs/results/
 docs/evaluation.md
+docs/signer-study.md
 dist/
 coverage/
 package-lock.json
