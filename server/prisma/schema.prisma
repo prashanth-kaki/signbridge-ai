@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  settings     UserSettings?
+  sessions     Session[]
+  consents     Consent[]
+
+  @@map("user")
+}
+
+model Session {
+  digest  String   @id
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime
+  camera  Boolean  @default(false)
+
+  @@index([expires])
+  @@map("session")
+}
+
+model Consent {
+  id      Int      @id @default(autoincrement())
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type    String
+  granted Boolean
+  at      DateTime @default(now())
+
+  @@map("consent")
+}
+
+model UserSettings {
+  userId       String  @id @map("user_id")
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  textSize     String  @default("normal") @map("text_size")
+  highContrast Boolean @default(false) @map("high_contrast")
+  language     String  @default("en")
+
+  @@map("user_settings")
+}

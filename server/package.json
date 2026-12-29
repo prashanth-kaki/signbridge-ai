@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc",
@@ -11,7 +13,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "express": "5.1.0"
+    "@prisma/client": "6.19.3",
+    "argon2": "0.44.0",
+    "cookie": "1.0.2",
+    "express": "5.1.0",
+    "express-rate-limit": "8.2.1",
+    "helmet": "8.1.0",
+    "prisma": "6.19.3",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "9.33.0",

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
 
 describe('GET /health', () => {
-  it('reports that the placeholder API is available', async () => {
+  it('reports that the API is available', async () => {
     const response = await request(app).get('/health');
 
     expect(response.status).toBe(200);

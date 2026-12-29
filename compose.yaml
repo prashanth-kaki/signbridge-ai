@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-signbridge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
     ports:
-      - '${POSTGRES_PORT:-5432}:5432'
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -19,8 +19,14 @@ services:
     build: ./server
     environment:
       PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-signbridge}:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/${POSTGRES_DB:-signbridge}
+      ML_SERVICE_URL: ${ML_SERVICE_URL:-http://ml-service:8000}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      HOLISTIC_MODEL_PATH: /models/holistic_landmarker.task
+    volumes:
+      - ./data/models:/models:ro
     ports:
-      - '${SERVER_PORT:-3000}:3000'
+      - '127.0.0.1:${SERVER_PORT:-3000}:3000'
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,12 +38,14 @@ services:
     volumes:
       - ./data/models:/app/data/models:ro
     ports:
-      - '${ML_SERVICE_PORT:-8000}:8000'
+      - '127.0.0.1:${ML_SERVICE_PORT:-8000}:8000'
 
   web:
     build: ./web
+    environment:
+      API_TARGET: http://server:3000
     ports:
-      - '${WEB_PORT:-5173}:5173'
+      - '127.0.0.1:${WEB_PORT:-5173}:5173'
     depends_on:
       - server
       - ml-service
