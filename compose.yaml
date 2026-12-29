@@ -26,7 +26,11 @@ services:
         condition: service_healthy
 
   ml-service:
-    build: ./ml-service
+    build:
+      context: .
+      dockerfile: ml-service/Dockerfile
+    volumes:
+      - ./data/models:/app/data/models:ro
     ports:
       - '${ML_SERVICE_PORT:-8000}:8000'
 

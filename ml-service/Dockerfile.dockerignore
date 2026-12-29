@@ -1,0 +1,5 @@
+**
+!ml-service/app/*.py
+!ml-service/requirements.txt
+!ml/*.py
+!ml/vocab/v1.json
