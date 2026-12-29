@@ -4,7 +4,17 @@ SignBridge AI is a student prototype for two-way communication between Indian Si
 
 ## Status
 
-Phase P2 adds offline training and evaluation. The web and API services are still placeholders.
+Phase P3 serves the pooled model through FastAPI. The web and Express apps are still placeholders.
+
+## Run the ML service
+
+With the project environment active and dependencies installed, run this from the repository root.
+
+```sh
+python -m uvicorn app.main:app --app-dir ml-service --no-access-log --no-proxy-headers
+```
+
+Use `docker compose up --build ml-service` for the containerized version. Both use the trusted local `data/models/pooled.pt` checkpoint. If it is missing, follow the signer study instructions below to train it with prepared data, then restart the service. See the [API contract and curl example](docs/API.md).
 
 ## Train and evaluate
 
@@ -48,7 +58,7 @@ python -m pip install -r ml/requirements.txt
 make dev
 ```
 
-The placeholder services expose `GET /health` on the server and `GET /v1/health` on the ML service. The web app is available at `http://localhost:5173`.
+Check `GET /health` on the server and `GET /v1/health` on the ML service. The web app is available at `http://localhost:5173`.
 
 ## Verification
 
