@@ -4,7 +4,26 @@ SignBridge AI is a student prototype for two-way communication between Indian Si
 
 ## Status
 
-Phase P3 serves the pooled model through FastAPI. The web and Express apps are still placeholders.
+Phase P4 recognizes one Indian Sign Language sign at a time. The React app runs MediaPipe locally. Express verifies login and camera consent before forwarding landmarks to FastAPI. The sentence stays in memory in the current page.
+
+## Try the camera
+
+Keep the trusted `data/models/holistic_landmarker.task` and `data/models/pooled.pt` files on the host. See the data and training instructions below. With Docker Desktop running, run `make dev` at the repository root. Compose starts PostgreSQL, applies the Prisma migration, and mounts models read-only. Open [localhost:5173](http://localhost:5173) in a current Chromium browser. Use localhost for local secure cookies and camera access. A remote deployment requires HTTPS.
+
+1. Create a local account with a password of 10 to 128 characters. Use the header to switch English/Telugu, text size and contrast.
+2. Read the notice, check the consent box, choose **Enable camera**, then allow camera access. Keep shoulders and hands in view. The preview is mirrored for you. Extraction uses the original frame. The app never requests the microphone.
+3. Choose **Start sign**, perform one [supported sign](ml/vocab/v1.json), then **Finish sign**. The app needs at least eight usable frames and stops at 90. Alternatively, **Detect one sign** waits for hand motion and finishes after a pause. Use manual controls for subtle movements or noisy tracking.
+4. A confident result adds one word. Pick a different suggestion to replace it. For uncertainty, choose one of three matches or retry. Tab and Enter operate the controls. Undo and Clear edit the sentence. Switching away stops the camera. Refreshing the page clears the sentence.
+
+Recognition covers the pilot vocabulary. Suggestions can be wrong, especially with unseen people, unfamiliar signs or poor lighting. A high score does not establish that a sign belongs to the vocabulary.
+
+### Without Compose
+
+Use Node 22, the project Python environment and a running PostgreSQL instance. Set `DATABASE_URL` in the server shell to a dedicated PostgreSQL database URL. The server uses `http://127.0.0.1:8000` for ML by default. Set `WEB_ORIGIN` if changing the web origin. Use three terminals from the root after installing dependencies.
+
+1. Run the FastAPI command below.
+2. Run `npm run migrate -w server`, then `npm run dev -w server`.
+3. Run `npm run dev -w web`. Vite proxies `/api` to Express at port 3000. Use `API_TARGET` to override this target.
 
 ## Run the ML service
 
@@ -51,8 +70,9 @@ The study reuses previously inspected test signers. Check both models on fresh s
 Use a project virtual environment to isolate Python dependencies. On Windows PowerShell, run `python -m venv .venv` once, then `.\.venv\Scripts\Activate.ps1` in each new session. On Linux or macOS, use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 ```sh
-cp .env.example .env
+# For a new checkout only, copy .env.example to .env and configure local database credentials.
 npm ci
+npm run generate -w server
 python -m pip install -r ml-service/requirements-dev.txt
 python -m pip install -r ml/requirements.txt
 make dev
@@ -65,6 +85,15 @@ Check `GET /health` on the server and `GET /v1/health` on the ML service. The we
 ```sh
 make lint
 make test
+npm run build --workspaces
+```
+
+Activate the Python environment first. Vitest calls Python to compare the same landmark fixture across languages. The optional Playwright smoke test needs the running stack, a disposable test database, and a consented local Y4M sample. It creates and deletes a test account, uses Chromium's fake camera and exercises both capture modes against the real model. No video is committed. In PowerShell run the following using your own clip path.
+
+```powershell
+npx playwright install chromium --only-shell
+$env:P4_CAMERA = (Resolve-Path data/test/sign.y4m).Path
+npm run smoke -w web
 ```
 
 ## Repository layout
@@ -72,7 +101,7 @@ make test
 - `web/` — React user interface
 - `server/` — Express API
 - `ml-service/` — FastAPI inference service
-- `ml/` — future data, training, and evaluation scripts
+- `ml/` — data, training, and evaluation scripts
 - `data/` — local-only datasets and landmarks
 - `docs/` — project documentation and plan
 

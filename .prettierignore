@@ -2,6 +2,9 @@ node_modules/
 .venv/
 data/
 docs/results/
+web/public/wasm/
+web/test-results/
+web/playwright-report/
 docs/evaluation.md
 docs/signer-study.md
 dist/

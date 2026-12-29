@@ -11,4 +11,7 @@ __pycache__/
 .venv/
 /data/
 docs/results/
+web/public/wasm/
+web/test-results/
+web/playwright-report/
 
